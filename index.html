@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فروشگاه کفش SJ | ستاره</title>
+    <!-- استفاده از Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- فونت وزیرمتن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        /* استایل اسکرول بار زیبا برای سبد خرید */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 relative">
+
+    <!-- بخش منو (Navigation) -->
+    <nav class="bg-white shadow-md fixed w-full z-40 top-0">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <!-- لوگو -->
+                    <a href="https://www.instagram.com/setareh_jamadi" target="_blank" class="text-2xl font-bold text-orange-600 flex items-center gap-2" title="مشاهده اینستاگرام">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        SJ Shoes
+                    </a>
+                </div>
+                
+                <!-- لینک‌های دسکتاپ -->
+                <div class="hidden md:flex space-x-8 space-x-reverse items-center">
+                    <a href="#home" class="text-gray-600 hover:text-orange-600 transition px-3 py-2 rounded-md text-sm font-medium">خانه</a>
+                    <a href="#products" class="text-gray-600 hover:text-orange-600 transition px-3 py-2 rounded-md text-sm font-medium">محصولات</a>
+                    <a href="#about" class="text-gray-600 hover:text-orange-600 transition px-3 py-2 rounded-md text-sm font-medium">درباره ما</a>
+                    <a href="#contact" class="text-gray-600 hover:text-orange-600 transition px-3 py-2 rounded-md text-sm font-medium">تماس با ما</a>
+                </div>
+
+                <!-- دکمه‌های سمت چپ (سبد خرید و منوی موبایل) -->
+                <div class="flex items-center gap-4">
+                    <!-- دکمه سبد خرید -->
+                    <button onclick="toggleCart()" class="relative p-2 text-gray-600 hover:text-orange-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <!-- بج تعداد کالا -->
+                        <span id="cart-count" class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center transform translate-x-1 -translate-y-1 opacity-0 transition-opacity duration-300">0</span>
+                    </button>
+
+                    <!-- دکمه منوی موبایل -->
+                    <button id="mobile-menu-button" class="md:hidden text-gray-600 hover:text-gray-900 focus:outline-none">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- منوی موبایل -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#home" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-orange-600 hover:bg-gray-50">خانه</a>
+                <a href="#products" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-orange-600 hover:bg-gray-50">محصولات</a>
+                <a href="#about" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-orange-600 hover:bg-gray-50">درباره ما</a>
+                <a href="#contact" class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-orange-600 hover:bg-gray-50">تماس با ما</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- سایدبار سبد خرید (Cart Sidebar) -->
+    <!-- لایه تاریک پشت زمینه -->
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden transition-opacity duration-300"></div>
+    
+    <!-- خود کشوی سبد خرید -->
+    <div id="cart-sidebar" class="fixed top-0 left-0 h-full w-80 md:w-96 bg-white shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- هدر سبد خرید -->
+        <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+            <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                </svg>
+                سبد خرید شما
+            </h2>
+            <button onclick="toggleCart()" class="text-gray-500 hover:text-red-500 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- لیست محصولات (وقتی خالی است) -->
+        <div id="cart-empty" class="flex-1 flex flex-col items-center justify-center text-gray-400 p-8 hidden">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 mb-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+            <p>سبد خرید شما خالی است</p>
+            <button onclick="toggleCart()" class="mt-4 text-orange-600 font-bold hover:underline">مشاهده محصولات</button>
+        </div>
+
+        <!-- لیست محصولات (آیتم‌ها اینجا اضافه می‌شوند) -->
+        <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-hide">
+            <!-- آیتم‌ها توسط جاوا اسکریپت اینجا ساخته می‌شوند -->
+        </div>
+
+        <!-- فوتر سبد خرید (جمع کل و دکمه پرداخت) -->
+        <div id="cart-footer" class="p-4 border-t bg-gray-50">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-gray-600 font-medium">جمع کل:</span>
+                <span id="cart-total" class="text-xl font-bold text-gray-900">0 تومان</span>
+            </div>
+            <button onclick="checkout()" class="w-full bg-orange-600 text-white font-bold py-3 rounded-xl hover:bg-orange-700 transition transform hover:scale-105 shadow-lg flex justify-center items-center gap-2">
+                تکمیل خرید
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- بخش هیرو (Hero) -->
+    <section id="home" class="pt-24 pb-12 bg-gradient-to-br from-orange-50 to-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col-reverse md:flex-row items-center">
+            <div class="w-full md:w-1/2 text-center md:text-right mb-8 md:mb-0">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-gray-900 mb-4 leading-tight">
+                    <span class="text-orange-600">سبک راه برو</span><br>با کفش‌های SJ
+                </h1>
+                <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+                    جدیدترین کالکشن کفش‌های اسپرت و رسمی با بهترین کیفیت. همین حالا استایل خودت رو بساز.
+                </p>
+                <a href="#products" class="inline-block bg-orange-600 text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-orange-700 transition transform hover:scale-105">
+                    مشاهده فروشگاه
+                </a>
+            </div>
+            <div class="w-full md:w-1/2 flex justify-center">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=1740&q=80" alt="کفش نایک قرمز" class="rounded-3xl shadow-2xl w-full max-w-md object-cover transform rotate-6 hover:rotate-0 transition duration-500">
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش محصولات -->
+    <section id="products" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-900">محصولات پرفروش</h2>
+                <p class="mt-4 text-gray-500">با کلیک بر روی دکمه خرید، محصول به سبد اضافه می‌شود</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- محصول ۱ -->
+                <div class="product-card bg-white border rounded-2xl overflow-hidden transition-all duration-300">
+                    <div class="h-64 bg-gray-100 relative">
+                        <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="نایک جردن ایر" class="w-full h-full object-cover">
+                        <span class="absolute top-4 right-4 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">تخفیف</span>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">نایک جردن ایر</h3>
+                        <p class="text-gray-600 text-sm mb-4">مناسب برای بسکتبال و پیاده‌روی طولانی</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-orange-600 font-bold text-lg">۳,۵۰۰,۰۰۰ تومان</span>
+                            <!-- دکمه خرید با اطلاعات کامل محصول -->
+                            <button onclick="addToCart('نایک جردن ایر', 3500000, 'https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80')" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition transform active:scale-95">افزودن +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- محصول ۲ -->
+                <div class="product-card bg-white border rounded-2xl overflow-hidden transition-all duration-300">
+                    <div class="h-64 bg-gray-100">
+                        <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="نایک رانینگ سبز" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">نایک رانینگ سبز</h3>
+                        <p class="text-gray-600 text-sm mb-4">بسیار سبک و راحت برای دویدن</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-orange-600 font-bold text-lg">۲,۸۰۰,۰۰۰ تومان</span>
+                            <button onclick="addToCart('نایک رانینگ سبز', 2800000, 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80')" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition transform active:scale-95">افزودن +</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- محصول ۳ -->
+                <div class="product-card bg-white border rounded-2xl overflow-hidden transition-all duration-300">
+                    <div class="h-64 bg-gray-100">
+                        <img src="https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="کفش کلاسیک بلو" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">کفش کلاسیک بلو</h3>
+                        <p class="text-gray-600 text-sm mb-4">طراحی شیک برای استفاده روزمره</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-orange-600 font-bold text-lg">۱,۹۰۰,۰۰۰ تومان</span>
+                            <button onclick="addToCart('کفش کلاسیک بلو', 1900000, 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&q=80')" class="bg-gray-900 text-white px-4 py-2 rounded-lg text-sm hover:bg-gray-700 transition transform active:scale-95">افزودن +</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- بخش تماس با ما (فرم) -->
+    <section id="contact" class="py-16 bg-white">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">تماس با ما</h2>
+                <p class="mt-4 text-gray-500">برای پشتیبانی با ما در ارتباط باشید</p>
+            </div>
+
+            <div class="bg-gray-50 p-8 rounded-2xl shadow-lg border border-gray-100">
+                <form id="contactForm" onsubmit="handleFormSubmit(event)">
+                    <div class="mb-6">
+                        <label for="name" class="block text-gray-700 text-sm font-bold mb-2">نام کامل</label>
+                        <input type="text" id="name" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-orange-500 transition" placeholder="مثلاً: علی محمدی">
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="w-full bg-orange-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-orange-700 transition duration-300">
+                            ارسال پیام
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- فوتر -->
+    <footer class="bg-gray-900 text-white py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="mb-4">طراحی شده توسط ستاره جمادی</p>
+            <div class="flex justify-center gap-4 text-gray-400">
+                <a href="https://www.instagram.com/setareh_jamadi" target="_blank" class="hover:text-white">اینستاگرام</a>
+                <a href="https://wa.me/989045958806" target="_blank" class="hover:text-white">واتساپ</a>
+            </div>
+            <p class="mt-8 text-sm text-gray-600">&copy; 1402 تمامی حقوق محفوظ است.</p>
+        </div>
+    </footer>
+
+    <!-- پیام مودال برای موفقیت (پرداخت و فرم) -->
+    <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-[60]">
+        <div class="bg-white p-8 rounded-2xl max-w-sm text-center transform scale-100 transition-transform">
+            <div class="text-green-500 text-5xl mb-4">✓</div>
+            <h3 class="text-xl font-bold mb-2 text-gray-900" id="modal-title">عملیات موفق!</h3>
+            <p class="text-gray-600 mb-6" id="modal-msg">درخواست شما با موفقیت انجام شد.</p>
+            <button onclick="closeModal()" class="bg-gray-900 text-white px-6 py-2 rounded-lg hover:bg-gray-700">باشه</button>
+        </div>
+    </div>
+
+    <!-- اسکریپت‌ها (جاوا اسکریپت) -->
+    <script>
+        // متغیر سبد خرید (آرایه‌ای برای نگهداری محصولات)
+        let cart = [];
+
+        // فرمت کردن قیمت (مثلاً: 3500000 -> 3,500,000)
+        const formatPrice = (price) => {
+            return price.toLocaleString('fa-IR');
+        }
+
+        // تابع افزودن به سبد خرید
+        function addToCart(name, price, image) {
+            // اضافه کردن محصول به آرایه
+            cart.push({ name, price, image });
+            
+            // بروزرسانی ظاهر سبد خرید
+            updateCartUI();
+            
+            // باز کردن منوی سبد خرید تا کاربر ببینه چی اضافه شده
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            if (sidebar.classList.contains('-translate-x-full')) {
+                toggleCart();
+            }
+        }
+
+        // تابع بروزرسانی رابط کاربری سبد خرید
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartEmptyMsg = document.getElementById('cart-empty');
+            const cartFooter = document.getElementById('cart-footer');
+            const cartTotalElement = document.getElementById('cart-total');
+            const cartCountBadge = document.getElementById('cart-count');
+
+            // پاک کردن لیست قبلی
+            cartItemsContainer.innerHTML = '';
+
+            // آپدیت بج تعداد (روی آیکون سبد)
+            if (cart.length > 0) {
+                cartCountBadge.innerText = cart.length.toLocaleString('fa-IR');
+                cartCountBadge.classList.remove('opacity-0');
+            } else {
+                cartCountBadge.classList.add('opacity-0');
+            }
+
+            // اگر سبد خالی بود
+            if (cart.length === 0) {
+                cartEmptyMsg.classList.remove('hidden');
+                cartFooter.classList.add('hidden');
+            } else {
+                cartEmptyMsg.classList.add('hidden');
+                cartFooter.classList.remove('hidden');
+
+                // حلقه برای ساختن آیتم‌های سبد خرید
+                let totalPrice = 0;
+                cart.forEach((item, index) => {
+                    totalPrice += item.price;
+                    
+                    const itemHTML = `
+                        <div class="flex items-center gap-4 bg-white p-3 rounded-xl border border-gray-100 shadow-sm animate-fade-in">
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-lg object-cover">
+                            <div class="flex-1">
+                                <h4 class="font-bold text-sm text-gray-800">${item.name}</h4>
+                                <p class="text-orange-600 text-sm font-bold mt-1">${formatPrice(item.price)} تومان</p>
+                            </div>
+                            <button onclick="removeFromCart(${index})" class="text-gray-400 hover:text-red-500 transition p-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                    cartItemsContainer.innerHTML += itemHTML;
+                });
+
+                // نمایش جمع کل
+                cartTotalElement.innerText = formatPrice(totalPrice) + ' تومان';
+            }
+        }
+
+        // تابع حذف آیتم از سبد
+        function removeFromCart(index) {
+            cart.splice(index, 1); // حذف از آرایه
+            updateCartUI(); // بروزرسانی ظاهر
+        }
+
+        // باز و بسته کردن کشوی سبد خرید
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            
+            if (overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.remove('bg-opacity-0'), 10); // انیمیشن فید
+            } else {
+                overlay.classList.add('bg-opacity-0');
+                setTimeout(() => overlay.classList.add('hidden'), 300);
+            }
+        }
+
+        // تابع تکمیل خرید (Checkout)
+        function checkout() {
+            toggleCart(); // بستن سبد
+            
+            const modal = document.getElementById('successModal');
+            const title = document.getElementById('modal-title');
+            const msg = document.getElementById('modal-msg');
+            
+            title.innerText = 'سفارش ثبت شد!';
+            msg.innerText = 'تبریک! سفارش شما با موفقیت ثبت شد و همکاران ما به زودی با شما تماس می‌گیرند.';
+            
+            modal.style.display = 'flex';
+            
+            // خالی کردن سبد بعد از خرید موفق
+            cart = [];
+            updateCartUI();
+        }
+
+        // اسکریپت منوی موبایل
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+        });
+
+        // مدیریت فرم تماس
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const modal = document.getElementById('successModal');
+            document.getElementById('modal-title').innerText = 'پیام دریافت شد!';
+            document.getElementById('modal-msg').innerText = 'ممنون از تماس شما. به زودی پاسخ می‌دهیم.';
+            modal.style.display = 'flex';
+            document.getElementById('contactForm').reset();
+        }
+
+        function closeModal() {
+            document.getElementById('successModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
